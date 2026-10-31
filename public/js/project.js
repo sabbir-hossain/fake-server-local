@@ -62,7 +62,7 @@ document.addEventListener("DOMContentLoaded", async (event) => {
       const schema = window.editor.getValue();
       if( schema !== "" ) {
         const schemaJson = JSON.parse(schema);
-        const dbSchemaData = JSON.parse(routeData.schema || "{}");
+        const dbSchemaData = parseSchema(routeData.schema);
         if(
           typeof dbSchemaData === 'object' && 
           (dbSchemaData !== null 

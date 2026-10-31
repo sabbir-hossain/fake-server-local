@@ -231,6 +231,15 @@ function makeReadOnly() {
   routeNameElement.disabled = true;
 }
 
+// routeData.schema is a JSON string when loaded from the server and an object
+// once saved from the editor, so accept both.
+function parseSchema(schema) {
+  if (typeof schema === "string") {
+    return schema === "" ? {} : JSON.parse(schema);
+  }
+  return schema || {};
+}
+
 function updateRouteFormData(data) {
   const { id, projectId, projectName, type, name, schema, options={} } = data || {};
   const routeTypeList = ["", "GET", "POST", "PUT", "DELETE", "PATCH"];
@@ -310,7 +319,7 @@ async function handleAuth(event) {
   routeData.options = {};
   routeData.options.__auth = event.checked;
   if(routeData.schema && routeData.schema !== "") {
-    routeData.schema = JSON.parse(routeData.schema)
+    routeData.schema = parseSchema(routeData.schema);
   }
   await saveRouteData(routeData);
 }
