@@ -119,6 +119,7 @@ function showProjectNameInInput() {
   const projectIdElement = document.getElementById(projectId);
   projectIdElement.value = id;
   routeData.projectId = id;
+  setSwaggerUploadEnabled(Boolean(id));
 
   const projectNameElement = document.getElementById(projectName);
   projectNameElement.value = name;
@@ -270,7 +271,7 @@ function updateRouteFormData(data) {
   window.editor.setValue( newSchema );
   makeReadOnly();
   setAuthCheckbox(routeData.options.__auth);
-  setSwaggerUploadEnabled(false);
+  setSwaggerUploadEnabled(Boolean(projectId));
 }
 
 async function saveRouteData(routeData) {
@@ -363,6 +364,17 @@ async function handleSwaggerUpload(event) {
   }
 
   try {
+    if (!routeData.projectId) {
+      showToastr("select or create a project first :(", 3000, "error");
+      return;
+    }
+
+    // An existing route may be open: start from a clean new-route form so the
+    // upload does not get mixed up with (or overwrite) that route.
+    if (routeData.id) {
+      showProjectNameInInput();
+    }
+
     const content = await file.text();
     const spec = SwaggerSchema.parseSwaggerFile(content);
 
