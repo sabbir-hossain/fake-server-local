@@ -14,6 +14,9 @@ const otherProjectInputDiv = "other-project-input";
 const newProjectInputDiv = "new-project-input";
 const newProjectSaveBtnId = "new-project-save";
 let editingProjectId = null;
+const routeSearchInputId = "route-search-input";
+let routeSearchTerm = "";
+let routeSearchProjectId = null;
 
 const dataAttributeObj = {
   [`${dataName}`]: "name",

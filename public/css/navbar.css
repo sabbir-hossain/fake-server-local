@@ -264,6 +264,22 @@ ul.other-app-list {
   gap: 8px;
   }
 
+.route-list.hide {
+  display: none;
+}
+
+.route-search {
+  padding: 8px 10px;
+  list-style: none;
+  border-bottom: 1px solid var(--border);
+}
+
+.route-search-input {
+  width: 100%;
+  border-right: 1px solid var(--border);
+  border-radius: 6px;
+}
+
 .route-list:last-child {
   border-bottom: none;
 }

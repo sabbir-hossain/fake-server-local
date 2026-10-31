@@ -18,11 +18,17 @@
       return;
     }
     const response = await axios.get(`/__route/${projectId}/list`);
+    // a search belongs to one project; start clean when switching
+    if( projectId !== routeSearchProjectId ) {
+      routeSearchProjectId = projectId;
+      routeSearchTerm = "";
+    }
     const {htmlObjectList, eventObjList} = generateRouteList(response.data || []);
     const routeElement = document.getElementById(routeListDivId);
     removeAllChildElement( routeElement );
     createHtmlChildElement( routeElement, htmlObjectList.childElement );
     createEventListener( eventObjList );
+    applyRouteSearch();
     //  let { id, projectId, type, name } of routes
     const activeRoute = response.data && response.data.find( route => route.selected ) || {};
     const { id: routeId } = activeRoute;
@@ -111,6 +117,36 @@
       }
     )
 
+    // Client-side search, only useful (and shown) when there are routes.
+    if( routes.length > 0 ) {
+      childElementList.push({
+        name: "li",
+        attributes: {
+          class: "route-search"
+        },
+        childElement: [
+          {
+            name: "input",
+            attributes: {
+              type: "search",
+              id: routeSearchInputId,
+              class: "project-input route-search-input",
+              placeholder: "Search routes",
+              "aria-label": "Search routes",
+              autocomplete: "off",
+              value: routeSearchTerm
+            }
+          }
+        ]
+      });
+
+      eventObjList.push({
+        name: "input",
+        identifier: routeSearchInputId,
+        functionReference: handleRouteSearchInput
+      });
+    }
+
     if( routes.length === 0 ) {
       childElementList.push({
         name: "li",
@@ -124,6 +160,7 @@
         name: "li",
         attributes: {
           class: "route-list",
+          "data-route-search": `${type} ${name}`.toLowerCase()
         },
         childElement: [
           {
@@ -176,6 +213,38 @@
 
     return { htmlObjectList: { childElement: childElementList }, eventObjList }
   } 
+
+  function handleRouteSearchInput(event) {
+    routeSearchTerm = event.target.value;
+    applyRouteSearch();
+  }
+
+  // Hide the route rows that don't match the search term (no server call).
+  function applyRouteSearch() {
+    const term = routeSearchTerm.trim().toLowerCase();
+    const list = document.getElementById(routeListDivId);
+    if( !list ) {
+      return;
+    }
+
+    let visibleCount = 0;
+    list.querySelectorAll("li[data-route-search]").forEach(item => {
+      const isMatch = item.getAttribute("data-route-search").includes(term);
+      item.classList.toggle("hide", !isMatch);
+      isMatch && visibleCount++;
+    });
+
+    const emptyMessage = list.querySelector(".route-search-empty");
+    if( term && visibleCount === 0 && !emptyMessage ) {
+      list.appendChild(createHtmlElement({
+        name: "li",
+        text: "No routes match your search.",
+        attributes: { class: "nav-empty route-search-empty" }
+      }));
+    } else if( (!term || visibleCount > 0) && emptyMessage ) {
+      emptyMessage.remove();
+    }
+  }
 
   function truncateName( name = "", maxLength = 50 ) {
     if (name.length <= maxLength) {
