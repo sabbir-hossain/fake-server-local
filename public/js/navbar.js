@@ -111,6 +111,14 @@
       }
     )
 
+    if( routes.length === 0 ) {
+      childElementList.push({
+        name: "li",
+        text: "No routes yet. Click \"add new route\" to create your first endpoint.",
+        attributes: { class: "nav-empty" }
+      });
+    }
+
     for( let { id, projectId, type, name } of routes ) {
       childElementList.push({
         name: "li",
@@ -131,7 +139,7 @@
                 name: "span",
                 text: type,
                 attributes: {
-                  class: "route-type"
+                  class: `route-type route-type--${String(type).toLowerCase()}`
                 }
               },
               {

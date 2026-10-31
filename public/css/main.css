@@ -10,11 +10,13 @@
   --border: #e2e8f0;
   --text: #1f2937;
   --muted: #64748b;
-  --accent: #4f46e5;
-  --accent-hover: #4338ca;
-  --accent-tint: #eef2ff;
-  --danger: #dc2626;
-  --success: #16a34a;
+  /* CP AXTRA palette */
+  --accent: #306fc7;
+  --accent-hover: #2759a3;
+  --accent-tint: #e8f0fb;
+  --warning: #f6c24a;
+  --danger: #da3832;
+  --success: #43938f;
   --radius: 8px;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
@@ -27,6 +29,7 @@ body {
   margin: 0;
   font-size: 16px;
   font-family: "Source Sans Pro",Calibri,Candara,Arial,sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 
@@ -187,7 +190,7 @@ button, input, optgroup, select, textarea {
   display: flex;
   flex: 1 1 auto;
   min-height: 0;
-  margin: 7px 3px 0 3px;
+  margin: 12px 3px 15px 3px;
   flex-direction: row;
   justify-content: space-between;
   gap: 16px;
@@ -200,12 +203,11 @@ button, input, optgroup, select, textarea {
   justify-content: flex-start;
   flex-direction: column;
   font-size: 13px;
-  margin: 0 0 15px 0;
+  margin: 0;
 }
 
 #documentWrapper {
   position: relative;
-  margin-top: 5px;
   flex: 1 1 50%;
   min-width: 0;
 }
@@ -351,6 +353,19 @@ button, input, optgroup, select, textarea {
   .show-hints {
     width: 100%;
     margin-left: 0;
+  }
+}
+
+.input-field:focus, .custom-select:focus, .project-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-tint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *:before, *:after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
