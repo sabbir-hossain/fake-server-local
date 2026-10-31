@@ -13,7 +13,7 @@
     createEventListener( eventObjList );
   }
 
-  async function getProjectRouteList( projectId ) {
+  async function getProjectRouteList( projectId, { loadSelected = true } = {} ) {
     if( !projectId ) {
       return;
     }
@@ -26,7 +26,7 @@
     //  let { id, projectId, type, name } of routes
     const activeRoute = response.data && response.data.find( route => route.selected ) || {};
     const { id: routeId } = activeRoute;
-    routeId && loadRouteDetails(projectId, routeId);
+    loadSelected && routeId && loadRouteDetails(projectId, routeId);
   }
 
   function handleAppUpdateCloseClick(event) {

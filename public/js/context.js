@@ -119,7 +119,6 @@ function showProjectNameInInput() {
   const projectIdElement = document.getElementById(projectId);
   projectIdElement.value = id;
   routeData.projectId = id;
-  setSwaggerUploadEnabled(Boolean(id));
 
   const projectNameElement = document.getElementById(projectName);
   projectNameElement.value = name;
@@ -148,20 +147,8 @@ function showProjectNameInInput() {
   selectedRoute && selectedRoute.classList.remove('route-title-selected');
 }
 
-function setSwaggerUploadEnabled(enabled) {
-  const input = document.getElementById("swagger-file-input");
-  const label = document.querySelector(".swagger-upload-label");
-  if (input) {
-    input.disabled = !enabled;
-  }
-  if (label) {
-    label.classList.toggle("is-disabled", !enabled);
-  }
-}
-
 function handleAddNewRouteClick() {
   showProjectNameInInput();
-  setSwaggerUploadEnabled(true);
 }
 
 async function inputSelector(event) {
@@ -271,7 +258,6 @@ function updateRouteFormData(data) {
   window.editor.setValue( newSchema );
   makeReadOnly();
   setAuthCheckbox(routeData.options.__auth);
-  setSwaggerUploadEnabled(Boolean(projectId));
 }
 
 async function saveRouteData(routeData) {
@@ -364,15 +350,12 @@ async function handleSwaggerUpload(event) {
   }
 
   try {
-    if (!routeData.projectId) {
+    // Upload only inserts routes into the active project; it is independent
+    // of the route form (add new route / selected route).
+    const { id: projectId, name: projectName } = getActiveProjectDetails();
+    if (!projectId) {
       showToastr("select or create a project first :(", 3000, "error");
       return;
-    }
-
-    // An existing route may be open: start from a clean new-route form so the
-    // upload does not get mixed up with (or overwrite) that route.
-    if (routeData.id) {
-      showProjectNameInInput();
     }
 
     const content = await file.text();
@@ -413,7 +396,6 @@ async function handleSwaggerUpload(event) {
 //     // Save every generated route for the current project. When a route with
     // the same name & method already exists, update it instead of creating
     // a duplicate.
-    const { projectId, projectName } = routeData;
     const existingRoutesResult = await axios.get(`/__route/${projectId}/list`);
     const existingRoutes = existingRoutesResult.data || [];
 
@@ -443,25 +425,10 @@ async function handleSwaggerUpload(event) {
       )
     ]);
 
-    // Fill the form with the first generated route
-    const first = routeObjects[0];
-    const routeNameElement = document.getElementById(baseUrlDivId);
-    routeNameElement.value = first.name;
-
-    const routeTypeElement = document.getElementById(inputTypeSelectDivId);
-    routeTypeElement.value = first.type;
-    routeTypeElement.selectedIndex = Array.prototype.findIndex.call(
-      routeTypeElement.options,
-      (option) => option.value === first.type
-    );
-
-    routeData.routeName = first.name;
-    routeData.routeType = first.type;
-    routeData.schema = first.schema;
-
-    window.editor.setValue(JSON.stringify(first.schema, null, 2));
-
-    await getProjectRouteList(projectId);
+    // Refresh the sidebar only; keep whatever the route form is showing.
+    await getProjectRouteList(projectId, { loadSelected: false });
+    const openRoute = routeData.id && document.getElementById(routeData.id);
+    openRoute && openRoute.classList.add("route-title-selected");
 
     const parts = [];
     if (toCreate.length > 0) parts.push(`${toCreate.length} created`);
